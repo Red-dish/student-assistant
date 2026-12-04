@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{UNIT_CODE}} student assistant</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d232b; --muted: #5d6673; --line: #dedbd2;
+    --accent: #1f5f8b; --accent-ink: #ffffff; --warn-bg: #fff4de; --warn-line: #e3b35c;
+    --soft-bg: #eef3f7; --care-bg: #edf6ef; --care-line: #7fb08a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1e2227; --ink: #e8e6e1; --muted: #a2a8b0; --line: #343a42;
+      --accent: #6fb0dc; --accent-ink: #0d1114; --warn-bg: #3a2f1a; --warn-line: #a8823d;
+      --soft-bg: #232a31; --care-bg: #1d2c22; --care-line: #4f8a5c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 40px; }
+  header h1 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); }
+  .notice { margin: 18px 0; padding: 12px 14px; border-left: 4px solid var(--accent);
+            background: var(--soft-bg); border-radius: 6px; font-size: 0.93rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+                    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 18px;
+           background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .row { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+  .hint { color: var(--muted); font-size: 0.88rem; }
+  .error { color: #c0392b; margin-top: 8px; min-height: 1.2em; }
+  #chat { display: flex; flex-direction: column; gap: 14px; margin: 18px 0; }
+  .q { align-self: flex-end; max-width: 85%; background: var(--accent); color: var(--accent-ink);
+       padding: 10px 14px; border-radius: 12px 12px 2px 12px; white-space: pre-wrap; }
+  .a { background: var(--card); border: 1px solid var(--line); padding: 12px 14px;
+       border-radius: 12px 12px 12px 2px; }
+  .a .text { white-space: pre-wrap; }
+  .a.unsure { border-style: dashed; }
+  .a.conflict { background: var(--warn-bg); border-color: var(--warn-line); }
+  .a.care { background: var(--care-bg); border-color: var(--care-line); }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+         letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+  .sources { margin: 10px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .sources li { padding-top: 8px; font-size: 0.9rem; color: var(--muted); }
+  .sources b { color: var(--ink); }
+  .meta { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+  footer { margin-top: 26px; font-size: 0.85rem; color: var(--muted); }
+  footer a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>{{UNIT_CODE}} student assistant</h1>
+    <p>Ask about the unit outline, assessments, due dates and policies.</p>
+  </header>
+
+  <div class="notice" role="note">
+    <strong>You are talking to an AI.</strong> It answers only from the {{UNIT_CODE}} unit documents and shows
+    the page each answer comes from. It can still be wrong: always confirm due dates and rules on the official
+    Canvas page or with your lecturer. Please don't type personal or health details.
+  </div>
+
+  <section id="login" class="card">
+    <form id="login-form">
+      <label for="password">Class password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="row"><button id="login-btn" type="submit">Start</button></div>
+      <div id="login-error" class="error" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="ask" hidden>
+    <div id="chat" aria-live="polite"></div>
+    <form id="ask-form" class="card">
+      <label for="question">Your question</label>
+      <textarea id="question" maxlength="500" placeholder="e.g. When is Assessment 3 due?" required></textarea>
+      <div class="row">
+        <button id="ask-btn" type="submit">Ask</button>
+        <span id="status" class="hint">The first answer can take 1-3 minutes while the model starts.</span>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    For wellbeing, safety or mental health support, contact the ASA Wellbeing Officer or Student Services
+    (<a href="https://asahe.edu.au" target="_blank" rel="noopener">asahe.edu.au</a>).
+    In an emergency call 000; Lifeline is 13 11 14 (24 hours).
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let password = sessionStorage.getItem("classPassword") || "";
+
+async function post(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  let data = {};
+  try { data = await response.json(); } catch (_) {}
+  if (!response.ok) {
+    const detail = typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.";
+    const error = new Error(detail);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;  // textContent only: model output is never parsed as HTML
+  return node;
+}
+
+function showAnswer(result) {
+  let kind = "", tag = "";
+  if (result.wellbeing) { kind = "care"; tag = "Support"; }
+  else if (result.conflict) { kind = "conflict"; tag = "Documents disagree"; }
+  else if (!result.can_confirm) { kind = "unsure"; tag = "Not in the unit documents"; }
+  const box = el("div", "a " + kind);
+  if (tag) box.append(el("div", "tag", tag));
+  box.append(el("div", "text", result.answer));
+  if (result.sources && result.sources.length) {
+    const list = el("ul", "sources");
+    for (const source of result.sources) {
+      const item = el("li");
+      item.append(el("b", "", `${source.document}, page ${source.page}: `), `"${source.quote}"`);
+      list.append(item);
+    }
+    box.append(list);
+  }
+  if (result.seconds !== undefined) box.append(el("div", "meta", `Answered in ${result.seconds}s`));
+  $("chat").append(box);
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function login(given) {
+  const data = await post("/api/login", { password: given });
+  password = given;
+  sessionStorage.setItem("classPassword", given);
+  $("login").hidden = true;
+  $("ask").hidden = false;
+  $("question").focus();
+  return data;
+}
+
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("login-btn").disabled = true;
+  $("login-error").textContent = "";
+  try { await login($("password").value); }
+  catch (error) { $("login-error").textContent = error.message; }
+  finally { $("login-btn").disabled = false; }
+});
+
+$("ask-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = $("question").value.trim();
+  if (!question) return;
+  $("chat").append(el("div", "q", question));
+  $("question").value = "";
+  $("ask-btn").disabled = true;
+  $("status").textContent = "Checking the unit documents...";
+  try {
+    showAnswer(await post("/api/ask", { password, question }));
+    $("status").textContent = "";
+  } catch (error) {
+    if (error.status === 401) {
+      sessionStorage.removeItem("classPassword");
+      $("ask").hidden = true;
+      $("login").hidden = false;
+    }
+    showAnswer({ answer: error.message, sources: [], can_confirm: false });
+    $("status").textContent = "";
+  } finally {
+    $("ask-btn").disabled = false;
+    $("question").focus();
+  }
+});
+
+$("question").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    $("ask-form").requestSubmit();
+  }
+});
+
+if (password) login(password).catch(() => sessionStorage.removeItem("classPassword"));
+</script>
+</body>
+</html>

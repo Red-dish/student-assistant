@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Private planning notes (kept local, never pushed)
+tracking/
+
+# Unit documents (copyright of the institute; uploaded to the Modal Volume, never pushed)
+knowledge/
+
+# Local tool state
+.serena/
+
+# Assessment report drafts (unmarked academic work; this repo is public)
+submissions/
+
+eval_results.json
